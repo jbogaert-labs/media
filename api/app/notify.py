@@ -46,6 +46,9 @@ Wat er een melding geeft:
   ochtendsamenvatting of een advies voor Thuis (plugin weer, app/weer/meldingen.py; params state
   open/update/resolved/ochtend/advies, id = probleem-ID, level, prio, kind, title, text,
   location), met een link naar /weer.
+- systeem: voor beheerders, de systeemwacht (app/systeemwacht.py) ziet een probleem van /beheer
+  al een paar minuten (params state open/resolved, id, code, level down/degraded, text, text_en,
+  node), met een link naar /beheer.
 - test: een testmelding die je zelf stuurt (Account → Meldingen op je telefoon), om te zien of
   de pushmelding aankomt.
 
@@ -107,6 +110,7 @@ Kind = Literal[
     "call",
     "gear",
     "book",
+    "systeem",
     "test",
 ]
 KINDS: tuple[str, ...] = Kind.__args__  # type: ignore[attr-defined]

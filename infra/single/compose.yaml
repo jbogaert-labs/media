@@ -60,5 +60,12 @@ services:
       NTFY_URL: ${NTFY_URL:-}
       NTFY_TOKEN: ${NTFY_TOKEN:-}
       NTFY_TOPIC: ${NTFY_TOPIC:-}
+      # Systeemwacht (infra/README.nl.md, Meldingen bij problemen): mail aan deze adressen bij
+      # een probleem, ook als de database weg is; via ALERT_SMTP (host:poort) of de relay van de
+      # plugin Mail. HEARTBEAT_URL: elke minuut een ping (healthchecks.io, Uptime Kuma)
+      PLATFORM_ALERT_MAIL: ${ALERT_MAIL:-}
+      PLATFORM_ALERT_SMTP: ${ALERT_SMTP:-}
+      PLATFORM_ALERT_MAIL_FROM: ${ALERT_MAIL_FROM:-}
+      PLATFORM_ALERT_HEARTBEAT_URL: ${ALERT_HEARTBEAT_URL:-}
     volumes:
       - ${DATA_ROOT:?}:/data

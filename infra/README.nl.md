@@ -121,5 +121,34 @@ ansible-playbook -i inventory/hosts.example.yml tests/render.yml -e render_dir=/
 docker compose -f /tmp/render/node1/compose.yaml config -q
 ```
 
+## Meldingen bij problemen
+
+De app kijkt zelf elke minuut naar de systeemstatus van `/beheer` (`api/app/systeemwacht.py`):
+een node, etcd, Patroni, SeaweedFS of de app die wegvalt, geen database-primary, taken die niet
+draaien, een certificaat dat bijna verloopt. Staat een probleem er **3 minuten** aan één stuk,
+dan krijgen de beheerders één melding, en nog één als het weer in orde is. Eén node meldt (de
+eerste waarvan de app antwoordt), dus geen drie keer hetzelfde.
+
+| Kanaal | Instellen | Ook zonder database? |
+|--------|-----------|----------------------|
+| Belletje in de web-app en de apps | niets | nee |
+| Push op je telefoon (ntfy-app) | plugin *Meldingen op je telefoon*, Account → Meldingen | nee |
+| Centrale ntfy (probleem-ID, "opgelost") | `NTFY_URL`, `NTFY_TOKEN`, `NTFY_TOPIC` of plugin *Meldingen naar ntfy (beheer)* | **ja** |
+| E-mail aan de beheerders | plugin *Mail*: relay + "Meldingen ook per mail" | nee |
+| E-mail aan vaste adressen | `PLATFORM_ALERT_MAIL` (+ `PLATFORM_ALERT_SMTP`) | **ja** |
+| Heartbeat (alles plat) | `PLATFORM_ALERT_HEARTBEAT_URL` | n.v.t. |
+
+- `PLATFORM_ALERT_MAIL`: adressen met komma's; krijgen elk probleem rechtstreeks via SMTP.
+- `PLATFORM_ALERT_SMTP`: `host:poort` van een relay zonder login (bv. de Postfix-relay); leeg =
+  de relay van de plugin *Mail*. `PLATFORM_ALERT_MAIL_FROM`: de afzender.
+- `PLATFORM_ALERT_HEARTBEAT_URL`: krijgt elke minuut een GET van de meldende node. Maak bij
+  [healthchecks.io](https://healthchecks.io) of in Uptime Kuma (monitor "Push") een check met
+  een periode van 5 minuten: valt het hele cluster weg (stroom, netwerk, router), dan meldt die
+  dienst het, want van binnenuit kan dan niets meer melden.
+- `PLATFORM_ALERT_CONFIRM_S` (standaard `180`): hoe lang een probleem moet blijven.
+- `PLATFORM_ALERT_IGNORE` (standaard `disk_full,media_sandbox_off`): codes zonder melding; een
+  volle datadisk meldt de app al één keer per dag.
+- `PLATFORM_ALERT_WATCH=false` zet de wacht uit.
+
 Nog niet in deze stap (fase 1 deel 2): offsite-backups (pgBackRest en restic), Redis en
-zoeken, alerts per e-mail of push, en de failover-test zelf.
+zoeken, en de failover-test zelf.

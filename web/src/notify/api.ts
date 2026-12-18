@@ -161,6 +161,12 @@ export function noticeText(n: Notice): string {
       const vars = { title: str(en ? p.title_en : p.title), text: str(en ? p.text_en : p.text) };
       return t(str(p.state) === "resolved" ? "notify.weer.resolved" : "notify.weer.open", vars);
     }
+    case "systeem": {
+      // Systeemwacht (api/app/systeemwacht.py): een probleem van /beheer, of weer in orde
+      const vars = { text: str(locale() === "en" && p.text_en ? p.text_en : p.text) };
+      if (str(p.state) === "resolved") return t("notify.systeem.resolved", vars);
+      return t(str(p.level) === "down" ? "notify.systeem.down" : "notify.systeem.open", vars);
+    }
     case "thuis": {
       const stage = str(p.stage);
       const due = str(p.due) ? new Date(`${str(p.due)}T12:00:00`).toLocaleDateString() : "";
@@ -204,7 +210,7 @@ function deviceText(p: Record<string, unknown>): string {
   return browser || os || device;
 }
 
-const SYSTEM = new Set(["download", "task", "virus", "backup", "camera", "camera_offline", "media_damaged", "meldingen_stil", "upscaler_gpu", "website", "scrape", "book", "insight", "disk", "quota", "new_device", "test"]);
+const SYSTEM = new Set(["download", "task", "virus", "backup", "camera", "camera_offline", "media_damaged", "meldingen_stil", "upscaler_gpu", "website", "scrape", "book", "insight", "systeem", "disk", "quota", "new_device", "test"]);
 export function groupOf(kind: string): NoticeGroup {
   return SYSTEM.has(kind) ? "system" : "people";
 }

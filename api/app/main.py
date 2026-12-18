@@ -732,6 +732,13 @@ async def lifespan(app: FastAPI):
         from app import nassync
 
         nas_task = asyncio.create_task(nassync.loop(settings), name="nas-sync")
+    # Systeemwacht (app/systeemwacht.py): een melding aan de beheerders bij een probleem van
+    # /beheer (push, mail), ook zonder database. PLATFORM_ALERT_WATCH=false zet hem uit
+    watch_task = None
+    if settings.alert_watch:
+        from app import systeemwacht
+
+        watch_task = asyncio.create_task(systeemwacht.loop(app, settings), name="systeemwacht")
     log.info("Platform %s gestart (%s), data in %s", __version__, settings.mode, settings.data_dir)
     # Nog geen beheerder: de eenmalige setup-code in het log (installatietest 14/12)
     try:
@@ -762,6 +769,8 @@ async def lifespan(app: FastAPI):
         nas_task.cancel()
     if split_task is not None:
         split_task.cancel()
+    if watch_task is not None:
+        watch_task.cancel()
     await plugin_runtime.stop()
     await certs.stop()
     log.info("Platform %s gestopt", __version__)

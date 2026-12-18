@@ -9,6 +9,14 @@ Versions before 0.9 are summarised; the full history is in the git log and in `d
 
 ## [Unreleased]
 
+### Added
+- **Alerts on system problems** (`api/app/systeemwacht.py`): every minute the app checks the same
+  status as `/beheer` (cluster nodes, etcd, Patroni, SeaweedFS, jobs, HTTPS). A problem that
+  stays for 3 minutes notifies the admins once (bell, push via ntfy, mail), and again when it is
+  resolved. Also when the database is down: then straight to the central ntfy and to
+  `PLATFORM_ALERT_MAIL`. `PLATFORM_ALERT_HEARTBEAT_URL` pings healthchecks.io or Uptime Kuma
+  every minute, for when everything is down. See *Alerts* in `infra/README.md`.
+
 ## [0.9.4] - 2026-12-18
 
 ### Added

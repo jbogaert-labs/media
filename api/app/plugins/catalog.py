@@ -1510,13 +1510,15 @@ PLUGINS: tuple[Plugin, ...] = (
         name="Meldingen naar ntfy (beheer)",
         name_en="Notifications to ntfy (admin)",
         description="Meldingen over het platform zelf (disk bijna vol, reservekopie mislukt, "
-        "drempels van Inzichten, virus gevonden, update) naar de centrale ntfy-server, topic "
-        "media. URL, token en topic komen van ClusterForge (NTFY_URL, NTFY_TOKEN, NTFY_TOPIC) of "
-        "staan hieronder. Zonder token: uit. Nooit persoonlijke gegevens in een melding.",
+        "drempels van Inzichten, virus gevonden, systeemproblemen, update) naar de centrale "
+        "ntfy-server, topic media. URL, token en topic komen van ClusterForge (NTFY_URL, "
+        "NTFY_TOKEN, NTFY_TOPIC) of staan hieronder. Zonder token: uit. Nooit persoonlijke "
+        "gegevens in een melding.",
         description_en="Notifications about the platform itself (disk nearly full, backup "
-        "failed, Insights thresholds, virus found, update) to the central ntfy server, topic "
-        "media. URL, token and topic come from ClusterForge (NTFY_URL, NTFY_TOKEN, NTFY_TOPIC) "
-        "or are set below. Without a token: off. Never personal data in a notification.",
+        "failed, Insights thresholds, virus found, system problems, update) to the central ntfy "
+        "server, topic media. URL, token and topic come from ClusterForge (NTFY_URL, NTFY_TOKEN, "
+        "NTFY_TOPIC) or are set below. Without a token: off. Never personal data in a "
+        "notification.",
         routers=("app.routers.ntfy_media:router",),
         tasks=("app.ntfy_media:loop",),
         hooks=(("notification_added", "app.ntfy_media:forward"),),
