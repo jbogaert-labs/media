@@ -61,8 +61,7 @@ plugin in *Admin → Plugins*. `VIRUSSCAN=uit` removes the container again.
 
 The messages follow the system language (Dutch on a Dutch system, English otherwise);
 `INSTALL_LANG=nl` or `INSTALL_LANG=en` chooses. With Dutch the new `.env` gets
-`DEFAULT_LOCALE=nl`. The image exists for amd64 and arm64 (Raspberry Pi 4/5 with a 64-bit OS);
-on arm64 the plugin *Translate (own engine)* is not available yet.
+`DEFAULT_LOCALE=nl`. The image exists for amd64 and arm64 (Raspberry Pi 4/5 with a 64-bit OS).
 
 For a full server, Debian 12/13 or Ubuntu 22.04+ (a VM, a bare-metal server, or an unprivileged
 Proxmox LXC with *nesting* and *keyctl* enabled). Data of the full install lives in

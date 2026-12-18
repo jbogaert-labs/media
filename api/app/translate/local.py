@@ -2,8 +2,9 @@
 LibreTranslate. Zie docs/vertalen-lokaal.md.
 
 - De rekenkern (ctranslate2 + sentencepiece, met numpy en pyyaml) zit niet in het image: de taak
-  van de plugin (app/translate/local_fetch.py) haalt vaste wheels van PyPI, elk met een sha256
-  hieronder, en pakt ze uit in data_dir/plugins/vertalen-lokaal/runtime-<cp>/.
+  van de plugin (app/translate/local_fetch.py) haalt vaste wheels van PyPI (x86_64 of aarch64),
+  elk met een sha256 hieronder, en pakt ze uit in data_dir/plugins/vertalen-lokaal/runtime-<cp>/
+  (op arm64: runtime-<cp>-aarch64/).
 - De modellen komen uit de index van Argos Translate (OPUS-MT, al omgezet voor ctranslate2), per
   taal twee: <taal>→en en en→<taal>, in data_dir/plugins/vertalen-lokaal/models/<van>_<naar>/.
   Andere paren gaan via het Engels (nl→fr = nl→en→fr).
@@ -16,6 +17,7 @@ Zelfde vorm als engine.Libre: languages() en translate(texts, source, target, fm
 from __future__ import annotations
 
 import json
+import platform
 import re
 import sys
 from pathlib import Path
@@ -33,11 +35,12 @@ INDEX = "https://raw.githubusercontent.com/argosopentech/argospm-index/main/inde
 # Eén vertaling mag zo lang duren (een groot ondertitelbestand op een trage processor)
 TIMEOUT_S = 900
 
-# Vaste wheels per Python-versie (het image draait 3.12; 3.13 voor ontwikkelen). Een andere
-# versie is een bewuste wijziging hier: adres en sha256 samen. Alleen x86_64 (Linux).
+# Vaste wheels per Python-versie en processor (het image draait 3.12 op amd64 en arm64; 3.13 voor
+# ontwikkelen). Een andere versie is een bewuste wijziging hier: adres en sha256 samen. Linux
+# (glibc) op x86_64 en aarch64 (Raspberry Pi 4/5 met een 64-bit OS).
 _PY = "https://files.pythonhosted.org/packages"
-WHEELS: dict[str, tuple[tuple[str, str], ...]] = {
-    "cp312": (
+WHEELS: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
+    ("cp312", "x86_64"): (
         (
             f"{_PY}/2d/5c/62a25fc213679137a4ae8471c823f1c1643a7c79221d0d8f51a579e9ed34/"
             "ctranslate2-4.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
@@ -59,7 +62,29 @@ WHEELS: dict[str, tuple[tuple[str, str], ...]] = {
             "80bab7bfc629882493af4aa31a4cfa43a4c57c83813253626916b8c7ada83476",
         ),
     ),
-    "cp313": (
+    ("cp312", "aarch64"): (
+        (
+            f"{_PY}/06/ec/1045d9a68785d862045fc5ef57159ccac066d6734abc2618093c3047cf2d/"
+            "ctranslate2-4.9.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+            "34a7b77c60929fd2b0c9bdec461ad40ce0a91ba5120503c6859f253c9a5fda29",
+        ),
+        (
+            f"{_PY}/31/26/fb6572cc96090953051089f8e4260a455b6b0c7378bb06fb87725224ce61/"
+            "sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+            "a6b735a8027b998c163e540fdde66ac0bb95fc471f6f4165c8df35fb45385116",
+        ),
+        (
+            f"{_PY}/f8/35/8c80729f1ff76b3921d5c9487c7ac3de9b2a103b1cd05e905b3090513510/"
+            "numpy-2.2.6-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+            "f2618db89be1b4e05f7a1a847a9c1c0abd63e63a1607d892dd54668dd92faf87",
+        ),
+        (
+            f"{_PY}/c3/93/9916574aa8c00aa06bbac729972eb1071d002b8e158bd0e83a3b9a20a1f7/"
+            "PyYAML-6.0.2-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+            "1f71ea527786de97d1a0cc0eacd1defc0985dcf6b3f17bb77dcfc8c34bec4dc5",
+        ),
+    ),
+    ("cp313", "x86_64"): (
         (
             f"{_PY}/da/e5/7297a7cbfa55cacb0499b916fd538bd62828fe2bda3b18d59874c4f1aca9/"
             "ctranslate2-4.9.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
@@ -79,6 +104,28 @@ WHEELS: dict[str, tuple[tuple[str, str], ...]] = {
             f"{_PY}/04/24/b7721e4845c2f162d26f50521b825fb061bc0a5afcf9a386840f23ea19fa/"
             "PyYAML-6.0.2-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
             "70b189594dbe54f75ab3a1acec5f1e3faa7e8cf2f1e08d9b561cb41b845f69d5",
+        ),
+    ),
+    ("cp313", "aarch64"): (
+        (
+            f"{_PY}/75/94/64175f7e7584b10b0e7fab46b2360d1f0ca6c970d563f4991df0d2c7b2ed/"
+            "ctranslate2-4.9.1-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+            "79b93b9dbb718d1efd71caecf193bb33149af40c2579a184c196234b84dbdc6f",
+        ),
+        (
+            f"{_PY}/bb/31/a06474a3e0dc8366873fd10b7bbf690b9ad9b00603e02e5f14a370c74ed3/"
+            "sentencepiece-0.2.3-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+            "dfc31f9f133a2712d396efa94d666c2ad83d5611ce34f11339429c6831253014",
+        ),
+        (
+            f"{_PY}/85/c5/e19c8f99d83fd377ec8c7e0cf627a8049746da54afc24ef0a0cb73d5dfb5/"
+            "numpy-2.2.6-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+            "f92729c95468a2f4f15e9bb94c432a9229d0d50de67304399627a943201baa2f",
+        ),
+        (
+            f"{_PY}/7c/9a/337322f27005c33bcb656c655fa78325b730324c78620e8328ae28b64d0c/"
+            "PyYAML-6.0.2-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+            "0ffe8360bab4910ef1b9e87fb812d8bc0a308b0d0eef8c8f44e0254ab3b07133",
         ),
     ),
 }
@@ -118,12 +165,31 @@ def py_tag() -> str:
     return f"cp{sys.version_info.major}{sys.version_info.minor}"
 
 
+# platform.machine() per systeem → de naam in de wheels
+_ARCH = {"x86_64": "x86_64", "amd64": "x86_64", "aarch64": "aarch64", "arm64": "aarch64"}
+
+
+def arch() -> str | None:
+    """De processor zoals de wheels hem noemen (x86_64, aarch64), of None (niet ondersteund)."""
+    return _ARCH.get(platform.machine().lower())
+
+
+def wheels() -> tuple[tuple[str, str], ...] | None:
+    """De wheels voor deze Python en deze processor, of None als we er geen hebben."""
+    cpu = arch()
+    return None if cpu is None else WHEELS.get((py_tag(), cpu))
+
+
 def base_dir(settings: Settings) -> Path:
     return plugins.plugins_dir(settings) / PLUGIN
 
 
 def runtime_dir(settings: Settings) -> Path:
-    return base_dir(settings) / f"runtime-{py_tag()}"
+    # Per processor een eigen map: in een cluster met amd64- en arm64-nodes delen ze de datamap.
+    # x86_64 houdt de oude naam (runtime-<cp>), zodat een bestaande installatie niets opnieuw haalt.
+    cpu = arch() or platform.machine().lower()
+    suffix = "" if cpu == "x86_64" else f"-{cpu}"
+    return base_dir(settings) / f"runtime-{py_tag()}{suffix}"
 
 
 def models_dir(settings: Settings) -> Path:

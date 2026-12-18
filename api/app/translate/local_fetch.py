@@ -12,7 +12,6 @@ import asyncio
 import hashlib
 import json
 import logging
-import platform
 import shutil
 import uuid
 import zipfile
@@ -92,9 +91,9 @@ def _safe_extract(zip_path: Path, dest: Path, keep=None) -> None:
 async def ensure_runtime(settings: Settings) -> None:
     if local.runtime_ok(settings):
         return
-    wheels = local.WHEELS.get(local.py_tag())
-    if wheels is None or platform.machine() not in ("x86_64", "AMD64"):
-        raise FetchError("Deze server wordt niet ondersteund (alleen x86_64)")
+    wheels = local.wheels()
+    if wheels is None:
+        raise FetchError("Deze server wordt niet ondersteund (alleen x86_64 en arm64)")
     dest = local.runtime_dir(settings)
     work = dest.with_name(dest.name + ".nieuw")
     shutil.rmtree(work, ignore_errors=True)

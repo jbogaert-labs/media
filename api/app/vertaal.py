@@ -144,8 +144,8 @@ _RULES: list[tuple[str, str]] = [
     (r"Controle mislukt \(sha256\) voor (.+)", r"Check failed (sha256) for \1"),
     (r"Ongeldig pad in het zip-bestand: (.+)", r"Invalid path in the zip file: \1"),
     (
-        r"Deze server wordt niet ondersteund \(alleen x86_64\)",
-        "This server is not supported (x86_64 only)",
+        r"Deze server wordt niet ondersteund \(alleen x86_64 en arm64\)",
+        "This server is not supported (x86_64 and arm64 only)",
     ),
     (
         r"Het model mist model\.bin of sentencepiece\.model",

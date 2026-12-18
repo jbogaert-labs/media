@@ -9,6 +9,13 @@ Versions before 0.9 are summarised; the full history is in the git log and in `d
 
 ## [Unreleased]
 
+### Fixed
+- **Translate (own engine) on arm64**: the plugin now also fetches its runtime (ctranslate2,
+  sentencepiece, numpy, PyYAML) as pinned aarch64 wheels with their sha256, so it works on a
+  Raspberry Pi 4/5 and other arm64 servers. On arm64 the runtime goes to
+  `runtime-<cp>-aarch64/`, so amd64 and arm64 nodes can share one data folder; amd64 keeps its
+  old folder and fetches nothing again.
+
 ## [0.9.4] - 2026-12-18
 
 ### Added
