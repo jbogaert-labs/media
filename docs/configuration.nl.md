@@ -56,4 +56,6 @@ gegevens.
 | `SECURE_COOKIES` | `false` | `true` als het via https gaat |
 | `MAX_UPLOAD_BYTES` | 50 GiB | grootste upload |
 | `HEALTH_TOKEN` | leeg | token voor `/health/details` en `/metrics` (monitoring) |
+| `ALERT_MAIL` / `ALERT_SMTP` | leeg | mail bij een systeemprobleem naar deze adressen, via deze relay (`host:poort`; leeg = relay van de plugin Mail) |
+| `ALERT_HEARTBEAT_URL` | leeg | elke minuut een ping (healthchecks.io, Uptime Kuma) die meldt als alles plat ligt |
 | `OFFICE`, `ANALYSE`, `BEELD`, `PLAATSEN`, `ZELFUPDATE` | `aan` | onderdelen (`aan`/`uit`) |

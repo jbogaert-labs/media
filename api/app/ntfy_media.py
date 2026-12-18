@@ -17,6 +17,8 @@ cache van ntfy en gaan via de gsm):
   bereikbaar" (default) als dat eerder gemeld is (bugfixronde 8/12 punt 11);
 - media_damaged: bestanden missen stukken in de opslag (high, zonder namen), en "opgelost" als
   er geen meer zijn (bugfixronde 1 van 8/12, app/media/integrity.py);
+- systeem: de systeemwacht (app/systeemwacht.py) zag een probleem van /beheer al een paar minuten
+  (5 als de dienst plat is, anders 4), en "opgelost" als het weg is;
 - update: het platform draait een nieuwe commit (info), één keer per commit.
 
 Centraal meldingsysteem (Jonas 8/12, docs/meldingen.md): elke melding met een sleutel krijgt een
@@ -291,7 +293,37 @@ def message_of(kind: str, params: dict[str, Any], link: str | None) -> Message |
         )
     if kind == "weer":
         return _weer(params, link)
+    if kind == "systeem":
+        return _systeem(params, link)
     return None
+
+
+def _systeem(params: dict[str, Any], link: str | None) -> Message:
+    """Systeemwacht (app/systeemwacht.py): een probleem van /beheer (5 = plat, 4 = verstoord), en
+    "opgelost" met dezelfde probleem-ID."""
+    text = str(params.get("text") or params.get("code") or "?")
+    text_en = str(params.get("text_en") or text)
+    key = "systeem:" + str(params.get("id") or params.get("code") or "")
+    if params.get("state") == "resolved":
+        return Message(
+            _t("Media: systeem weer in orde", "Media: system back to normal"),
+            _t(f"Opgelost: {text}", f"Resolved: {text_en}"),
+            3,
+            ["white_check_mark", "computer"],
+            link or "/beheer",
+            key,
+        )
+    down = params.get("level") == "down"
+    return Message(
+        _t("Media: platform plat", "Media: platform down")
+        if down
+        else _t("Media: systeemprobleem", "Media: system problem"),
+        _t(text, text_en),
+        5 if down else 4,
+        ["rotating_light" if down else "warning", "computer"],
+        link or "/beheer",
+        key,
+    )
 
 
 WEER_TAGS = {5: ["rotating_light"], 4: ["warning"], 3: ["warning"]}
@@ -335,7 +367,7 @@ def _weer(params: dict[str, Any], link: str | None) -> Message | None:
 def resolves(kind: str, params: dict[str, Any]) -> bool:
     """Of dit een "opgelost"-bericht is (alleen sturen als het probleem eerder gemeld is)."""
     return (kind == "backup" and params.get("state") != "failed") or (
-        kind in ("insight", "camera_offline", "weer", "media_damaged")
+        kind in ("insight", "camera_offline", "weer", "media_damaged", "systeem")
         and params.get("state") == "resolved"
     )
 

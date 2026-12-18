@@ -136,6 +136,22 @@ class Settings(BaseSettings):
     cluster_edge_port: int = 8082
     cluster_api_port: int = 8000
     cluster_app_one_node: bool = False
+    # Systeemwacht (app/systeemwacht.py, infra fase 1 deel 2): elke minuut de systeemstatus van
+    # /beheer, en een melding (belletje, push, mail) aan de beheerders als een probleem
+    # alert_confirm_s blijft, en nog eens als het weer weg is. alert_watch false = uit.
+    alert_watch: bool = True
+    alert_confirm_s: int = 180
+    # Codes zonder melding (komma's): disk_full meldt notify.disk al, de afscherming van media zet
+    # je zelf uit
+    alert_ignore: str = "disk_full,media_sandbox_off"
+    # Ook zonder database (de database is net het probleem): deze adressen krijgen elk probleem
+    # rechtstreeks per mail, via alert_smtp ("host:poort", leeg = de relay van de plugin mail).
+    alert_mail: str = ""
+    alert_smtp: str = ""
+    alert_mail_from: str = ""
+    # Een adres dat elke ronde een GET krijgt (healthchecks.io, Uptime Kuma "push"): valt het hele
+    # platform weg, dan blijven de pings uit en meldt die dienst het. Leeg = geen ping.
+    alert_heartbeat_url: str = ""
     # Waar toestellen in het LAN het platform rechtstreeks bereiken, zonder Nginx Proxy Manager:
     # in het cluster het VIP (ClusterForge: PLATFORM_LAN_ADDRESS={{ .params.vip }}). Plugins met
     # een eigen poort (Synchroniseren, NAS-shares) vullen er hun adres mee in (plugins.lan_host).

@@ -123,5 +123,34 @@ ansible-playbook -i inventory/hosts.example.yml tests/render.yml -e render_dir=/
 docker compose -f /tmp/render/node1/compose.yaml config -q
 ```
 
+## Alerts
+
+The app itself checks the system status of `/beheer` every minute (`api/app/systeemwacht.py`): a
+node, etcd, Patroni, SeaweedFS or the app going away, no database primary, jobs not running, a
+certificate about to expire. When a problem stays for **3 minutes**, the admins get one
+notification, and one more when it is back to normal. One node reports (the first whose app
+answers), so never three times the same.
+
+| Channel | Set up | Also without database? |
+|---------|--------|------------------------|
+| Bell in the web app and the apps | nothing | no |
+| Push on your phone (ntfy app) | plugin *Notifications on your phone*, Account → Notifications | no |
+| Central ntfy (problem ID, "resolved") | `NTFY_URL`, `NTFY_TOKEN`, `NTFY_TOPIC` or plugin *Notifications to ntfy (admin)* | **yes** |
+| Email to the admins | plugin *Mail*: relay + "Notifications by mail too" | no |
+| Email to fixed addresses | `PLATFORM_ALERT_MAIL` (+ `PLATFORM_ALERT_SMTP`) | **yes** |
+| Heartbeat (everything down) | `PLATFORM_ALERT_HEARTBEAT_URL` | n/a |
+
+- `PLATFORM_ALERT_MAIL`: comma-separated addresses; they get every problem directly over SMTP.
+- `PLATFORM_ALERT_SMTP`: `host:port` of a relay without login (e.g. the Postfix relay); empty =
+  the relay of the plugin *Mail*. `PLATFORM_ALERT_MAIL_FROM`: the sender.
+- `PLATFORM_ALERT_HEARTBEAT_URL`: gets a GET every minute from the reporting node. Create a
+  check with a 5-minute period at [healthchecks.io](https://healthchecks.io) or in Uptime Kuma
+  (monitor "Push"): if the whole cluster goes away (power, network, router), that service
+  alerts you, because nothing inside can report any more.
+- `PLATFORM_ALERT_CONFIRM_S` (default `180`): how long a problem must stay.
+- `PLATFORM_ALERT_IGNORE` (default `disk_full,media_sandbox_off`): codes without an alert; a
+  full data disk is already notified once a day.
+- `PLATFORM_ALERT_WATCH=false` turns the watch off.
+
 Not yet in this step (phase 1 part 2): offsite backups (pgBackRest and restic), Redis and search,
-alerts by email or push, and the failover test itself.
+and the failover test itself.

@@ -26,6 +26,16 @@ describe("meldingen", () => {
       "Inzichten: Wachtrij is weer normaal (3)",
     );
     expect(noticeText(n("disk", { node: "jbogaertmedia", percent: 85 }))).toBe("De datadisk van jbogaertmedia is voor 85% vol");
+    expect(noticeText(n("systeem", { state: "open", level: "degraded", text: "node3: etcd onbereikbaar." }))).toBe(
+      "Systeem: node3: etcd onbereikbaar.",
+    );
+    expect(noticeText(n("systeem", { state: "open", level: "down", text: "De database heeft geen primary." }))).toBe(
+      "Platform plat: De database heeft geen primary.",
+    );
+    expect(noticeText(n("systeem", { state: "resolved", level: "down", text: "De database heeft geen primary." }))).toBe(
+      "Systeem weer in orde: De database heeft geen primary.",
+    );
+    expect(groupOf("systeem")).toBe("system");
     expect(noticeText(n("task", { task: "whisper", state: "done", title: "Inception.en.whisper.srt" }))).toBe(
       "Ondertitels klaar: “Inception.en.whisper.srt”",
     );

@@ -56,4 +56,6 @@ never deletes data.
 | `SECURE_COOKIES` | `false` | `true` when served over https |
 | `MAX_UPLOAD_BYTES` | 50 GiB | largest upload |
 | `HEALTH_TOKEN` | empty | token for `/health/details` and `/metrics` (monitoring) |
+| `ALERT_MAIL` / `ALERT_SMTP` | empty | email on a system problem to these addresses, via this relay (`host:port`; empty = relay of the plugin Mail) |
+| `ALERT_HEARTBEAT_URL` | empty | a ping every minute (healthchecks.io, Uptime Kuma) that alerts you when everything is down |
 | `OFFICE`, `ANALYSE`, `BEELD`, `PLAATSEN`, `ZELFUPDATE` | `aan` | optional parts (`aan`/`uit`) |

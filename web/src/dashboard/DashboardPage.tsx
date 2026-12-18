@@ -188,6 +188,7 @@ function Tasks(): JSX.Element {
  * onbereikbaar / weer bereikbaar, testronde 13/12) alleen de nieuwste per camera. */
 function noticeKey(x: Notice): string {
   if (x.kind === "camera_offline") return `camera_offline\n${String(x.params.id ?? x.params.camera ?? "")}`;
+  if (x.kind === "systeem") return `systeem\n${String(x.params.id ?? x.params.code ?? "")}`;
   return `${noticeText(x)}\n${x.link ?? ""}`;
 }
 

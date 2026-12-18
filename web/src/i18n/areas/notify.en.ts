@@ -65,6 +65,8 @@ const en: Translation<typeof nl> = {
     expiring: "Transfer “{title}” expires within a day",
     ended: "Transfer “{title}” has ended (used up or expired)",
   },
+  // System watch: a problem from /beheer (admins only), or back to normal
+  systeem: { open: "System: {text}", down: "Platform down: {text}", resolved: "System back to normal: {text}" },
   weer: { open: "{title}: {text}", resolved: "Over: {title}" },
   thuis: { today: "Today: {title}", soon: "{title} on {due}", late: "Overdue: {title} (since {due})" },
   chat: { one: "{from}: {text}", group: "{from} in {group}: {text}" },
